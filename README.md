@@ -21,4 +21,4 @@ Open the local URL on a desktop browser or on an iPad on the same network. The v
 
 ## Deploy to GitHub Pages
 
-The included Actions workflow builds and deploys `main` to Pages. In the repository's **Settings → Pages**, set the source to **GitHub Actions**. The Vite base path is configured for `/diamond-baseball/`.
+The included Actions workflow builds and deploys the game to Pages. The build also refreshes the static site files at the repository root, so the game still works if Pages is set to publish the `main` branch with Jekyll instead of using the workflow. For the Actions artifact deployment, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The Vite base path is configured for `/diamond-baseball/`.

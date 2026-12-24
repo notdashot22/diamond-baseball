@@ -199,41 +199,110 @@ export class Ballpark {
   }
 
   private createStands() {
-    for (const side of [-1, 1]) {
-      const stand = new THREE.Mesh(
-        new THREE.BoxGeometry(33, 12, 8),
-        new THREE.MeshStandardMaterial({ color: side < 0 ? '#344c5b' : '#314c55', roughness: 1 }),
+    const centerZ = -27;
+    const addRing = (inner: number, outer: number, height: number, color: string) => {
+      const deck = new THREE.Mesh(
+        new THREE.RingGeometry(inner, outer, 128),
+        new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, roughness: 1 }),
       );
-      stand.position.set(side * 37, 7, -32);
-      this.scene.add(stand);
-      for (let row = 0; row < 6; row += 1) {
-        const seatLine = new THREE.Mesh(
-          new THREE.BoxGeometry(32, 0.18, 0.24),
-          new THREE.MeshStandardMaterial({ color: row % 2 ? '#829799' : '#cad4ca' }),
-        );
-        seatLine.position.set(side * 37, 2 + row * 1.45, -27.8);
-        this.scene.add(seatLine);
+      deck.rotation.x = -Math.PI / 2;
+      deck.position.set(0, height, centerZ);
+      deck.receiveShadow = true;
+      this.scene.add(deck);
+    };
+    const addFascia = (radius: number, height: number, capWidth: number, color: string) => {
+      const fascia = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius, radius + 1.4, height, 128, 1, true),
+        new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, roughness: 1 }),
+      );
+      fascia.position.set(0, height / 2, centerZ);
+      this.scene.add(fascia);
+      const cap = new THREE.Mesh(
+        new THREE.RingGeometry(radius - capWidth, radius + 0.7, 128),
+        new THREE.MeshStandardMaterial({ color: '#9aa9a0', roughness: 0.9 }),
+      );
+      cap.rotation.x = -Math.PI / 2;
+      cap.position.set(0, height, centerZ);
+      this.scene.add(cap);
+    };
+    const addSeats = (
+      startRadius: number, rows: number, rowSpacing: number, baseHeight: number, rise: number, count: number,
+      colors: string[],
+    ) => {
+      const seats = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.72, 0.46, 0.52),
+        new THREE.MeshStandardMaterial({ color: '#54737a', roughness: 0.85 }),
+        rows * count,
+      );
+      const dummy = new THREE.Object3D();
+      let index = 0;
+      for (let row = 0; row < rows; row += 1) {
+        const radius = startRadius + row * rowSpacing;
+        const y = baseHeight + row * rise;
+        for (let seat = 0; seat < count; seat += 1) {
+          const angle = (seat / count) * Math.PI * 2;
+          dummy.position.set(Math.cos(angle) * radius, y, centerZ + Math.sin(angle) * radius);
+          dummy.rotation.set(0, Math.PI - angle, 0);
+          dummy.updateMatrix();
+          seats.setMatrixAt(index, dummy.matrix);
+          seats.setColorAt(index, new THREE.Color(colors[(row * 3 + seat * 7) % colors.length]));
+          index += 1;
+        }
       }
-    }
-    const wall = new THREE.Mesh(
-      new THREE.CylinderGeometry(57, 57, 3.5, 56, 1, true, Math.PI * 0.16, Math.PI * 0.68),
-      new THREE.MeshStandardMaterial({ color: '#264c44', side: THREE.DoubleSide, roughness: 1 }),
+      seats.instanceMatrix.needsUpdate = true;
+      if (seats.instanceColor) seats.instanceColor.needsUpdate = true;
+      this.scene.add(seats);
+    };
+
+    const fieldBoundary = new THREE.Mesh(
+      new THREE.CylinderGeometry(54, 54, 3.2, 128, 1, true),
+      new THREE.MeshStandardMaterial({ color: '#2c5948', side: THREE.DoubleSide, roughness: 1 }),
     );
-    wall.position.set(0, 1.75, -10);
-    this.scene.add(wall);
-    for (const x of [-52, 52]) {
+    fieldBoundary.position.set(0, 1.6, centerZ);
+    this.scene.add(fieldBoundary);
+
+    addRing(55, 75, 12, '#5c6e70');
+    addFascia(75, 14, 1.2, '#263c46');
+    addSeats(56, 15, 1.05, 2.2, 0.62, 320, ['#45646e', '#607d81', '#7b8d84', '#354f60', '#4b6269']);
+
+    const lowerConcourse = new THREE.Mesh(
+      new THREE.CylinderGeometry(78, 78, 3.6, 128, 1, true),
+      new THREE.MeshStandardMaterial({ color: '#203b48', side: THREE.DoubleSide, roughness: 0.95 }),
+    );
+    lowerConcourse.position.set(0, 15, centerZ);
+    this.scene.add(lowerConcourse);
+    addRing(77, 99, 18, '#7b8985');
+    addFascia(99, 4, 1.5, '#263b48');
+
+    addRing(99, 103, 31.3, '#657c7b');
+    addSeats(78, 17, 1.16, 19.2, 0.73, 350, ['#b2a06c', '#839c8e', '#537d87', '#956b50', '#d0b777']);
+    const upperRim = new THREE.Mesh(
+      new THREE.RingGeometry(98.8, 100.2, 128),
+      new THREE.MeshStandardMaterial({ color: '#87938c', roughness: 0.9 }),
+    );
+    upperRim.rotation.x = -Math.PI / 2;
+    upperRim.position.set(0, 31.7, centerZ);
+    this.scene.add(upperRim);
+
+    const ribbon = new THREE.Mesh(
+      new THREE.CylinderGeometry(77.8, 77.8, 1.15, 128, 1, true),
+      new THREE.MeshBasicMaterial({ color: '#e5c46e', side: THREE.DoubleSide }),
+    );
+    ribbon.position.set(0, 13.5, centerZ);
+    this.scene.add(ribbon);
+    for (const x of [-72, 72]) {
       const light = new THREE.Mesh(
-        new THREE.BoxGeometry(0.7, 22, 0.7),
+        new THREE.BoxGeometry(0.8, 18, 0.8),
         new THREE.MeshStandardMaterial({ color: '#dce4df', emissive: '#b9c9cf', emissiveIntensity: 0.18 }),
       );
-      light.position.set(x, 23, -35);
+      light.position.set(x, 46, centerZ - 8);
       this.scene.add(light);
-      for (let bulb = 0; bulb < 3; bulb += 1) {
+      for (let bulb = 0; bulb < 4; bulb += 1) {
         const lamp = new THREE.Mesh(
-          new THREE.BoxGeometry(4.5, 1.1, 0.5),
+          new THREE.BoxGeometry(6.5, 1.2, 0.65),
           new THREE.MeshBasicMaterial({ color: '#fff5d5' }),
         );
-        lamp.position.set(x, 34 + bulb * 1.3, -35);
+        lamp.position.set(x, 55 + bulb * 1.4, centerZ - 8);
         this.scene.add(lamp);
       }
     }
@@ -258,7 +327,7 @@ export class Ballpark {
     );
     title.position.set(0, 1.1, 0.64);
     board.add(title);
-    board.position.set(0, 13, -65);
+    board.position.set(0, 13, -79);
     this.scene.add(board);
   }
 
