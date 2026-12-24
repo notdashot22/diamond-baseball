@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#101a22" />
+    <meta name="description" content="A touch-friendly 3D baseball gameplay prototype." />
+    <link rel="icon" href="data:," />
+    <title>Diamond Baseball</title>
+  </head>
+  <body>
+    <main id="game" aria-label="Diamond Baseball gameplay">
+      <div id="field" aria-hidden="true"></div>
+      <section id="broadcast" class="score-bug" aria-label="Game score">
+        <div class="score-teams">
+          <div class="score-row"><span class="team-mark away-mark">AWY</span><strong id="away-score">0</strong><span id="away-name">Comets</span></div>
+          <div class="score-row"><span class="team-mark home-mark">HME</span><strong id="home-score">0</strong><span id="home-name">Harbor</span></div>
+        </div>
+        <div class="count-panel">
+          <span><b id="inning-label">TOP 1</b><small>INNING</small></span>
+          <span><b id="count-label">0–0</b><small>COUNT</small></span>
+          <span><b id="outs-label">0</b><small>OUTS</small></span>
+        </div>
+        <div class="bases" aria-label="Runners on base">
+          <i class="base second" data-base="1"></i><i class="base first" data-base="0"></i><i class="base third" data-base="2"></i>
+        </div>
+        <div class="challenges"><span>ABS</span><b>● ●</b></div>
+      </section>
+
+      <aside class="callout" aria-live="polite">
+        <span class="eyebrow">DIAMOND BROADCAST</span>
+        <p id="callout-text">The Comets are ready to start the game.</p>
+        <span id="pitch-readout" class="pitch-readout">BATTER UP</span>
+      </aside>
+
+      <section class="top-right">
+        <nav class="menu-buttons" aria-label="Game menus">
+          <button type="button" disabled aria-label="Settings">⚙</button>
+          <button type="button" disabled aria-label="Lineup">☷</button>
+          <button type="button" disabled aria-label="Pause">Ⅱ</button>
+        </nav>
+        <div class="stadium-info"><strong>Riverside Park</strong><span>72° · CLEAR</span><span>EXHIBITION · 9 INNINGS</span></div>
+      </section>
+
+      <section class="player-card hitter-card" aria-label="Current batter">
+        <div class="portrait" id="batter-portrait"><span id="batter-initials">JL</span></div>
+        <div class="player-summary"><b id="batter-name">Jules Lane</b><span id="batter-meta">#12 · CF · 24 · B/R</span><strong id="batter-rating">OVR 78</strong><small id="batter-detail">CONTACT 81 · POWER 74</small></div>
+        <div class="player-stats"><span><small>AVG</small><b id="batter-avg">.000</b></span><span><small>HR</small><b id="batter-hr">0</b></span><span><small>RBI</small><b id="batter-rbi">0</b></span><span><small>OPS</small><b>.000</b></span></div>
+      </section>
+
+      <section class="player-card pitcher-card" aria-label="Current pitcher">
+        <div class="portrait" id="pitcher-portrait"><span id="pitcher-initials">MS</span></div>
+        <div class="player-summary"><b id="pitcher-name">Micah Stone</b><span id="pitcher-meta">#31 · SP · 27 · R/R</span><strong id="pitcher-rating">OVR 82</strong><small id="pitcher-detail">4-SEAM 94 MPH · CONTROL 77</small></div>
+        <div class="player-stats"><span><small>IP</small><b id="pitcher-ip">0.0</b></span><span><small>ERA</small><b id="pitcher-era">0.00</b></span><span><small>K</small><b id="pitcher-k">0</b></span><span><small>PITCHES</small><b id="pitch-count">0</b></span></div>
+      </section>
+
+      <div class="strike-zone" aria-label="Strike zone, 3 by 3 grid">
+        <div class="zone-grid"></div>
+        <div id="ball-marker" class="ball-marker" hidden><span></span></div>
+        <div id="aim-marker" class="aim-marker"></div>
+      </div>
+      <div class="action-toast" id="action-toast" aria-live="assertive"></div>
+
+      <section class="controls" aria-label="Gameplay controls">
+        <div class="stick-wrap">
+          <div id="stick" class="stick" role="application" aria-label="Aim joystick">
+            <span class="stick-crosshair">+</span><i id="stick-knob"></i>
+          </div>
+          <span id="stick-label">AIM</span>
+        </div>
+        <div class="control-center">
+          <div id="batting-options" class="option-bar">
+            <button type="button" class="option active" data-swing="contact">CONTACT</button>
+            <button type="button" class="option" data-swing="power">POWER</button>
+            <button type="button" class="option" data-swing="bunt">BUNT</button>
+          </div>
+          <div id="pitching-options" class="option-bar" hidden>
+            <button type="button" class="option active" data-pitch="4-seam">4-SEAM</button>
+            <button type="button" class="option" data-pitch="changeup">CHANGEUP</button>
+            <button type="button" class="option" data-pitch="slider">SLIDER</button>
+            <button type="button" class="option" data-pitch="curveball">CURVEBALL</button>
+          </div>
+          <span id="control-hint">Move the reticle, then get ready.</span>
+        </div>
+        <div class="action-buttons">
+          <button id="ready-button" class="action secondary" type="button">READY</button>
+          <button id="swing-button" class="action primary" type="button" disabled>SWING</button>
+          <button id="pitch-button" class="action primary" type="button" hidden disabled>PITCH</button>
+        </div>
+      </section>
+      <div class="keyboard-hint">KEYBOARD: WASD / ARROWS AIM · SPACE SWING / PITCH · ENTER READY</div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
